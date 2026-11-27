@@ -345,6 +345,8 @@ figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
 .diagram svg { display: block; margin: 0 auto; min-width: 36rem; }
 .diagram text { font-family: var(--font-mono); fill: var(--text); }
 .diagram .muted { fill: var(--muted); }
+.scope-frame { background: #0b0c0e; }
+.scope-frame svg.scope-screen { min-width: 0; width: 100%; max-width: 40rem; border-radius: 4px; }
 
 /* ---------- WWVB frame grid ---------- */
 .frame-grid {
