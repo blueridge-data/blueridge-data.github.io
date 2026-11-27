@@ -27,7 +27,11 @@ work. The code I write professionally is either proprietary or belongs to
 customers who don't want it published, so I can't share those projects
 here or on GitHub.
 
-* What I work with
+* What I work with at home
+
+These are the tools behind the side projects on this site. Professionally I
+work on larger, more complex systems, such as AMD (Xilinx) UltraScale+
+devices.
 
 | Area       | Tools                                                  |
 |------------+--------------------------------------------------------|
