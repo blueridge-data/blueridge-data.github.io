@@ -37,7 +37,7 @@ devices.
 |------------+--------------------------------------------------------|
 | Firmware   | C, Zephyr RTOS, Nordic nRF, STM32, LVGL                |
 | Linux      | Kernel modules, device tree, systemd, Raspberry Pi     |
-| Languages  | C, Go, Emacs Lisp, Common Lisp                         |
+| Languages  | C, C++, Go, Emacs Lisp, Common Lisp                    |
 | Workflow   | Emacs, Org mode, CMake, west, Docker, git              |
 
 * Contact
