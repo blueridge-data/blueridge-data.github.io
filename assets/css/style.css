@@ -300,6 +300,7 @@ pre {
   overflow-x: auto;
   line-height: 1.55;
   margin: 0 0 1.25rem;
+  tab-size: 4;
 }
 .highlighter-rouge { margin: 0 0 1.25rem; }
 .highlighter-rouge pre { margin: 0; }
