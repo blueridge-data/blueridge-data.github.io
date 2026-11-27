@@ -3,7 +3,7 @@ title: Exception handling in C
 summary: >-
   A tiny exception mechanism for C, built on setjmp/longjmp and modeled on
   the Inferno OS kernel's waserror/error/nexterror/poperror pattern.
-order: 5
+order: 6
 updated: 2024-01
 status: Experiment
 tags: [C, setjmp/longjmp, Inferno OS]

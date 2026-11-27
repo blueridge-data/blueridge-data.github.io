@@ -4,7 +4,7 @@ summary: >-
   An Emacs package, published on MELPA, that keeps a sidebar of open
   buffers and lets you click or drag a buffer into whichever window you
   choose.
-order: 3
+order: 4
 updated: 2023-07
 status: Published on MELPA
 tags: [Emacs Lisp, Emacs, MELPA]
