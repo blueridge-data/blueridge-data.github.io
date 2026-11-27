@@ -1,0 +1,29 @@
+---
+layout: project
+title: About
+permalink: /about/
+summary: Who I am and what I work on.
+---
+# This page is written in Org. Everything below the front matter is plain Org
+# markup, rendered by _plugins/org_converter.rb.
+# TODO: replace the text below with your own.
+
+* Hi
+
+I build embedded systems and the Linux software around them: device
+drivers, firmware, and the tooling that ties them together. This site is
+where I write up projects in enough detail that someone else could follow
+the design, and so I can remember why I made the choices I did.
+
+* What I work with
+
+| Area      | Tools                                      |
+|-----------+--------------------------------------------|
+| Firmware  | C, Zephyr RTOS, Nordic nRF, libopencm3     |
+| Linux     | Kernel modules, device tree, Raspberry Pi  |
+| Timing    | PPS, chrony, WWVB                          |
+| Workflow  | Emacs, Org mode, CMake, git                |
+
+* Contact
+
+The best way to reach me is through [[https://github.com/blueridge-data][GitHub]].

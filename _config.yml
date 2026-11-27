@@ -1,0 +1,32 @@
+title: blueridge-data
+description: >-
+  Embedded systems, Linux, and the occasional radio signal.
+  Write-ups of projects: what they do, how they are designed, and why.
+url: https://blueridge-data.github.io
+baseurl: ""
+github_username: blueridge-data
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  hard_wrap: false
+
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+
+defaults:
+  - scope:
+      type: projects
+    values:
+      layout: project
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - .ruby-version
+  - README.md
+  - vendor
+  - .bundle

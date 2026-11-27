@@ -1,0 +1,27 @@
+---
+layout: default
+---
+<article class="project">
+  <header class="project-header wrap">
+    <a class="back" href="{{ '/#projects' | relative_url }}">&larr; All projects</a>
+    <h1>{{ page.title }}</h1>
+    {% if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif %}
+    <dl class="meta">
+      {% if page.status %}<div><dt>Status</dt><dd>{{ page.status }}</dd></div>{% endif %}
+      {% if page.hardware %}<div><dt>Hardware</dt><dd>{{ page.hardware | join: ", " }}</dd></div>{% endif %}
+      {% if page.tags %}<div><dt>Stack</dt><dd class="tags">{% for t in page.tags %}<span class="tag">{{ t }}</span>{% endfor %}</dd></div>{% endif %}
+      {% if page.repo %}<div><dt>Source</dt><dd><a href="{{ page.repo }}">{{ page.repo | remove: "https://" }}</a></dd></div>{% endif %}
+    </dl>
+  </header>
+
+  <div class="project-body wrap">
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <ol id="toc-list"></ol>
+    </nav>
+    <div class="prose">
+      {{ content }}
+    </div>
+  </div>
+</article>
+<script src="{{ '/assets/js/toc.js' | relative_url }}" defer></script>
