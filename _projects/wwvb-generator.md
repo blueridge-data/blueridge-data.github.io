@@ -5,6 +5,7 @@ summary: >-
   on a GPIO, so WWVB decoders can be tested on the bench without radio
   reception.
 order: 2
+updated: 2026-11
 status: In use as the test source for the WWVB receiver
 hardware: [nRF7002 DK (nRF5340)]
 tags: [C, Zephyr, CMake, nRF5340]

@@ -5,6 +5,7 @@ summary: >-
   turns it into a trusted UTC reference and a PPS source, and feeds it to
   chrony to discipline the system clock.
 order: 1
+updated: 2026-11
 status: Working against a synthetic test signal
 hardware: [Raspberry Pi 3 Model B+, nRF7002 DK (test generator)]
 tags: [C, Linux kernel, Device tree, PPS, chrony, Zephyr]

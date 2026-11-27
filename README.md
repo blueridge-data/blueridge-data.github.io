@@ -12,6 +12,7 @@ Create one file in `_projects/`, in **Markdown** (`.md`) or **Org** (`.org`):
 title: Project name
 summary: One or two sentences shown on the home page card and under the title.
 order: 2                      # position on the home page
+updated: 2026-11              # optional, shown in the status line
 status: Working prototype     # optional
 hardware: [Board A, Board B]  # optional
 tags: [C, Zephyr]             # optional

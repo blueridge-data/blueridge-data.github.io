@@ -2,26 +2,27 @@
 layout: default
 ---
 <section class="hero wrap">
-  <p class="eyebrow">Embedded systems &middot; Linux &middot; Lisp</p>
-  <h1>Projects, and how they work.</h1>
+  <h1>Projects, and how they work</h1>
   <p class="lede">
-    Write-ups of things I have built: the problem, the design, the parts that
-    were harder than expected, and the source code.
+    Embedded systems, Linux drivers and Lisp. Each project gets a write-up of
+    the problem, the design and the source.
   </p>
 </section>
 
 <section id="projects" class="wrap">
-  <h2 class="section-title">Projects</h2>
-  <ul class="cards">
+  <span class="label">Projects</span>
+  <ul class="entries">
     {% assign projects = site.projects | sort: "order" %}
     {% for p in projects %}
-    <li class="card">
-      <a href="{{ p.url | relative_url }}">
-        <h3>{{ p.title }}</h3>
-        <p>{{ p.summary }}</p>
-        {% if p.tags %}<p class="tags">{% for t in p.tags %}<span class="tag">{{ t }}</span>{% endfor %}</p>{% endif %}
-        <span class="more">Read the write-up &rarr;</span>
-      </a>
+    <li class="entry">
+      <a class="entry-title" href="{{ p.url | relative_url }}">{{ p.title }}</a>
+      {% if p.tags %}<span class="tags">{% for t in p.tags %}<span>{{ t }}</span>{% endfor %}</span>{% endif %}
+      <p class="entry-desc">{{ p.summary }}</p>
+      <dl class="meta-line">
+        {% if p.status %}<div><dt>status</dt><dd>{{ p.status }}</dd></div>{% endif %}
+        {% if p.hardware %}<div><dt>hardware</dt><dd>{{ p.hardware | first }}</dd></div>{% endif %}
+        {% if p.updated %}<div><dt>updated</dt><dd>{{ p.updated }}</dd></div>{% endif %}
+      </dl>
     </li>
     {% endfor %}
   </ul>

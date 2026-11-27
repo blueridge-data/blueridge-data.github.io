@@ -4,6 +4,7 @@ summary: >-
   A small stopwatch with a Tk GUI, written in Common Lisp with LTK.
   An experiment in Lisp GUI programming and in keeping time correctly.
 order: 4
+updated: 2024-01
 status: Experiment
 tags: [Common Lisp, LTK, Tk]
 repo: https://github.com/blueridge-data/lisp-timer

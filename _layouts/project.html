@@ -3,20 +3,23 @@ layout: default
 ---
 <article class="project">
   <header class="project-header wrap">
-    <a class="back" href="{{ '/#projects' | relative_url }}">&larr; All projects</a>
+    <a class="back" href="{{ '/#projects' | relative_url }}">&larr; projects</a>
     <h1>{{ page.title }}</h1>
     {% if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif %}
-    <dl class="meta">
-      {% if page.status %}<div><dt>Status</dt><dd>{{ page.status }}</dd></div>{% endif %}
-      {% if page.hardware %}<div><dt>Hardware</dt><dd>{{ page.hardware | join: ", " }}</dd></div>{% endif %}
-      {% if page.tags %}<div><dt>Stack</dt><dd class="tags">{% for t in page.tags %}<span class="tag">{{ t }}</span>{% endfor %}</dd></div>{% endif %}
-      {% if page.repo %}<div><dt>Source</dt><dd><a href="{{ page.repo }}">{{ page.repo | remove: "https://" }}</a></dd></div>{% endif %}
+    {% if page.status or page.hardware or page.tags or page.repo %}
+    <dl class="meta-line">
+      {% if page.status %}<div><dt>status</dt><dd>{{ page.status }}</dd></div>{% endif %}
+      {% if page.hardware %}<div><dt>hardware</dt><dd>{{ page.hardware | join: ", " }}</dd></div>{% endif %}
+      {% if page.tags %}<div><dt>stack</dt><dd class="tags">{% for t in page.tags %}<span>{{ t }}</span>{% endfor %}</dd></div>{% endif %}
+      {% if page.updated %}<div><dt>updated</dt><dd>{{ page.updated }}</dd></div>{% endif %}
+      {% if page.repo %}<div><dt>source</dt><dd><a href="{{ page.repo }}">{{ page.repo | remove: "https://github.com/" }}</a></dd></div>{% endif %}
     </dl>
+    {% endif %}
   </header>
 
   <div class="project-body wrap">
     <nav class="toc" aria-label="On this page">
-      <p class="toc-title">On this page</p>
+      <span class="label">On this page</span>
       <ol id="toc-list"></ol>
     </nav>
     <div class="prose">
