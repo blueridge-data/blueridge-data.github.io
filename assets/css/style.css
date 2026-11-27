@@ -412,3 +412,9 @@ figcaption { font-size: 0.875rem; color: var(--muted); margin-top: 0.75rem; }
   .frame-grid { font-size: 0.6rem; gap: 2px; }
   .frame-grid b { font-size: 0.75rem; }
 }
+
+.prose figure img {
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}

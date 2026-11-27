@@ -27,6 +27,9 @@ becomes an entry in the page's "On this page" list.
 - Org pages are rendered by `_plugins/org_converter.rb` (org-ruby): headings,
   markup, lists, tables, links and `#+begin_src` blocks with syntax
   highlighting. Org files still need the YAML front matter above.
+- Raw HTML in Org (figures, diagrams) must use `#+BEGIN_HTML` ... `#+END_HTML`.
+  org-ruby does not support `#+begin_export html`.
+- Images go in `assets/images/`.
 
 ## Preview locally
 

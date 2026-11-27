@@ -1,0 +1,175 @@
+---
+title: Bufferbin
+summary: >-
+  An Emacs package, published on MELPA, that keeps a sidebar of open
+  buffers and lets you click or drag a buffer into whichever window you
+  choose.
+order: 3
+status: Published on MELPA
+tags: [Emacs Lisp, Emacs, MELPA]
+repo: https://github.com/blueridge-data/bufferbin
+---
+
+* Overview
+
+Emacs makes it easy to have dozens of buffers open, but only shows the ones
+in your windows. The usual way to switch is to type a buffer's name.
+Bufferbin is for when you want to /see/ what is open and put it where you
+want it with the mouse.
+
+It opens a side window, inspired by Treemacs, that lists your buffers. To
+open one, either:
+
+1. click the buffer's name, then click the window you want it in, or
+2. drag the buffer's name onto the window you want it in.
+
+Bufferbin does not tie buffers to particular windows or turn them into
+tabs. It only helps you choose where a buffer goes. When screen space gets
+tight, the sidebar can be hidden and brought back with one key.
+
+#+BEGIN_HTML
+<figure>
+<img src="/assets/images/bufferbin.png" alt="Emacs with the Bufferbin sidebar on the left, listing open buffers. File buffers are in normal text, internal buffers like *Messages* are dimmed, and modified or mode-specific buffers are colored." loading="lazy">
+<figcaption>The Bufferbin sidebar (left) next to an ordinary editing window.</figcaption>
+</figure>
+#+END_HTML
+
+Bufferbin is [[https://melpa.org/#/bufferbin][published on MELPA]], so it
+installs with ~M-x package-install RET bufferbin RET~ or ~use-package~.
+
+* How it works
+
+** A dedicated side window
+
+The list lives in a buffer named ~*Buffer-Bin*~ with its own major mode,
+derived from ~special-mode~, so it is read-only and has its own keymap. It
+is displayed with ~display-buffer-in-side-window~ as a /dedicated/ window
+on the left or right edge of the frame. Ordinary buffer switching never
+replaces it, which is what makes the tool behave predictably.
+
+The single ~bufferbin~ command is a toggle. It checks the tool's current
+state and moves it to the next one:
+
+#+begin_src emacs-lisp
+(defun bufferbin-current-visibility ()
+  "Return state of bufferbin visibility."
+  (cond ((get-buffer-window bufferbin-buffer-name) 'visible)
+        ((get-buffer bufferbin-buffer-name) 'exists)
+        (t 'none)))
+
+(defun bufferbin ()
+  "Main program."
+  (interactive)
+  (pcase (bufferbin-current-visibility)
+    ('visible (bufferbin-hide))
+    ('exists  (bufferbin-show))
+    ('none    (bufferbin-init))))
+#+end_src
+
+** Choosing the target window
+
+This is the core of the package. Both interaction styles end up calling
+the same function with a buffer and a window. They differ in how the window
+is found:
+
+- *Click, then click.* After a click on a buffer name, Bufferbin calls
+  ~read-event~ in a loop, prompting "Click window to open buffer", until it
+  gets another ~mouse-1~ event. The target window is read from that event's
+  position.
+- *Drag.* A ~drag-mouse-1~ event carries both the start and end positions.
+  The start position gives the buffer (the line in the sidebar). The end
+  position gives the target window.
+
+#+begin_src emacs-lisp
+(defun bufferbin-dragleftclick-action (event)
+  "Display buffer at point in a selected window from EVENT."
+  (interactive "e")
+  (when (eq 'drag-mouse-1 (elt event 0))
+    (let* ((info1 (elt (cdr event) 0))
+           (info2 (elt (cdr event) 1))
+           (target-window (elt info2 0))
+           (source-pos (elt info1 1)))
+      (if (< source-pos (point-max))
+          (bufferbin-visit-buffer (bufferbin-get-buffer) target-window)))))
+#+end_src
+
+A drag needs one extra step. Bufferbin also handles ~down-mouse-1~ and
+moves point to the line under the mouse as soon as the button is pressed.
+That way, when the drag ends somewhere else, point still marks the buffer
+that was picked up.
+
+** Keeping the list current
+
+The list is redrawn from ~(buffer-list)~ in sorted order. It is refreshed
+by three hooks:
+
+| Hook                      | Why                                          |
+|---------------------------+----------------------------------------------|
+| ~buffer-list-update-hook~ | Buffers created, killed or reordered         |
+| ~after-save-hook~         | A modified buffer was saved                  |
+| ~first-change-hook~       | A buffer was modified for the first time     |
+
+The last one has a catch. ~first-change-hook~ runs /before/ the buffer is
+marked as modified, so refreshing straight away would still draw the
+buffer as unmodified. Bufferbin schedules that refresh one second later
+with ~run-at-time~ instead. The hooks are removed when the tool is closed,
+so a closed Bufferbin costs nothing.
+
+** Faces, ignoring and filtering
+
+Each name is drawn with a face chosen by the first rule that matches:
+
+1. Buffers that don't visit a file (names starting with ~*~) are drawn as
+   comments, so they fade into the background.
+2. Modified buffers use the warning face, so unsaved work stands out.
+3. Otherwise, the face is looked up from the buffer's major mode in the
+   user's ~bufferbin-mode-fonts~ alist.
+4. Otherwise, the default face.
+
+Two lists of regular expressions control what is shown:
+~bufferbin-ignore-regex~ always hides matches (by default, Emacs's internal
+buffers that start with a space). ~bufferbin-filter-regex~, when not
+empty, shows /only/ matches. Pressing ~f~ adds a filter on the fly, and ~r~
+clears all filters.
+
+* Keys
+
+| Key   | Action                                            |
+|-------+---------------------------------------------------|
+| ~q~   | Hide the sidebar but keep Bufferbin active        |
+| ~k~   | Close Bufferbin completely and remove its hooks   |
+| ~f~   | Add a regex filter                                |
+| ~r~   | Remove all filters                                |
+| ~RET~ | Refresh the list                                  |
+
+* Publishing to MELPA
+
+Getting the package onto MELPA was a project of its own, and the
+repository history shows the steps:
+
+- Proper package headers: ~lexical-binding~, ~Package-Requires~ (Emacs
+  26.1), version, homepage, license and a commentary section.
+- ~;;;###autoload~ cookies on the entry point and the major mode, so
+  installing the package doesn't load it until it is used.
+- Fixing every byte-compiler warning.
+- Revisions based on the MELPA maintainers' review.
+- After it was accepted, an outside contributor sent a pull request
+  correcting the package's homepage URL.
+
+* Configuration
+
+#+begin_src emacs-lisp
+(use-package bufferbin
+  :ensure t
+  :bind (("C-c b" . bufferbin))
+  :config
+  (dolist (fonts '((c-mode . gnus-header-content)
+                   (org-mode . font-lock-type-face)
+                   (magit-status-mode . font-lock-comment-face)
+                   (emacs-lisp-mode . font-lock-variable-name-face)))
+    (add-to-list 'bufferbin-mode-fonts fonts)))
+#+end_src
+
+Other options (~M-x customize-group RET bufferbin~): sidebar width, side
+(left or right), header and mode-line labels, and the ignore and filter
+lists.
