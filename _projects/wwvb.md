@@ -32,7 +32,8 @@ This project makes a Raspberry Pi into a WWVB-disciplined clock:
   edges for precision.
 - An **nRF7002 DK running Zephyr** generates a synthetic WWVB signal, so the
   whole chain can be tested on the bench without waiting for good radio
-  reception.
+  reception. It is a separate project:
+  [WWVB test signal generator]({{ '/projects/wwvb-generator/' | relative_url }}).
 
 <figure>
 <div class="diagram">
@@ -421,7 +422,9 @@ needs no driver code.
 
 Real WWVB reception depends on distance, time of day and local noise, which
 makes it a poor signal to debug a decoder against. So the test source is an
-**nRF7002 DK running Zephyr**, which generates the signal on a GPIO:
+**nRF7002 DK running Zephyr**, which generates the signal on a GPIO. It has
+[its own write-up]({{ '/projects/wwvb-generator/' | relative_url }}) and
+[repository](https://github.com/blueridge-data/wwvb-generator). In short:
 
 - It builds a correct 60-symbol frame (markers, BCD minute/hour/day/year,
   UT1 sign bits) and plays it with **absolute deadlines**
