@@ -193,23 +193,135 @@ atomic overrun flag. The main thread sees it, purges the queue, clears the
 trace and shows **OVERRUN** until new data arrives. A gap longer than the
 whole window is treated the same way.
 
-## Bring-up detail: display power
+## Bring-up notes
 
-The display controller needs its supply rails to settle before the driver
-starts talking to it. Rather than modify the board or the driver, the
-project registers a short busy-wait with Zephyr's init system. It runs at
-`POST_KERNEL` priority 0, ahead of the display driver's initialization:
+These are from my working notes while bringing the board up.
+
+### A toolchain in a container
+
+To keep the host machine clean and the setup portable, I built with
+Zephyr's official Docker images instead of installing the SDK locally.
+The images have to match the Zephyr release: for 3.7 LTS that is the
+`v0.26-branch` of
+[zephyrproject-rtos/docker-image](https://github.com/zephyrproject-rtos/docker-image),
+built as a chain of base, CI and devel images. I trimmed the VNC pieces out
+of `Dockerfile.devel` and set its `ZEPHYR_BASE` path:
+
+```sh
+git checkout v0.26-branch
+docker build -f Dockerfile.base  --build-arg UID=$(id -u) --build-arg GID=$(id -g) -t zephyr-ci-base:v0.26.0 .
+docker build -f Dockerfile.ci    --build-arg BASE_IMAGE=zephyr-ci-base:v0.26.0 -t zephyr-ci:v0.26.0 .
+docker build -f Dockerfile.devel --build-arg BASE_IMAGE=zephyr-ci:v0.26.0     -t zephyr-devel:v0.26.0 .
+```
+
+The Zephyr source tree itself lives on the host, next to the project, and
+the whole workspace is mounted into the container at `/workdir`:
+
+```sh
+west init -m https://github.com/zephyrproject-rtos/zephyr --mr v3.7.0 zephyr_3.7
+cd zephyr_3.7 && west update
+
+docker run -it -v $HOME/workspace:/workdir zephyr-devel:v0.26.0 bash
+west build -b nucleo_g474re --shield adafruit_2_8_tft_touch_v2
+```
+
+Later I also built natively with an installed toolchain, in a separate
+`build-local` directory. The container's build directories contain
+container paths, so the two can't share one.
+
+### Flashing and logs
+
+Flashing goes over SWD through the Nucleo's on-board ST-LINK, using
+STM32CubeProgrammer's command-line tool:
+
+```sh
+STM32_Programmer_CLI -l                                   # list probes
+STM32_Programmer_CLI -c port=SWD freq=4000 -w build/zephyr/zephyr.elf -v -rst
+```
+
+Logging works differently from the Nordic boards I usually use. There is
+no J-Link here, so no RTT viewer. Instead, Zephyr's log output goes to the
+UART console, which the ST-LINK exposes as a USB serial port:
+
+```conf
+CONFIG_LOG=y
+CONFIG_LOG_BACKEND_UART=y
+CONFIG_UART_CONSOLE=y
+```
+
+```sh
+screen /dev/cu.usbmodem1103 115200
+```
+
+### The display that boots slower than the MCU
+
+The ILI9341 display controller takes longer to come up after power-on
+than the STM32 does. Without a delay, I believe the driver starts its
+initialization sequence before the controller's power rails have settled,
+so the display isn't ready to receive it. I had hit the same thing before
+with this controller on an nRF52840, around 2023. That time I was using my
+own driver, I think I confirmed the timing on a scope, and a delay fixed
+it.
+
+In Zephyr the fix is a busy-wait registered with the init system so it
+runs *before* the display driver initializes:
 
 ```c
-/* Give the ILI9341 power rails time to settle before display initialization. */
 static int early_display_settle(void)
 {
-	k_busy_wait(150000);
+	k_busy_wait(150000);   /* 150 ms */
 	return 0;
 }
 
 SYS_INIT(early_display_settle, POST_KERNEL, 0);
 ```
+
+Both arguments to `SYS_INIT` matter:
+
+- **Level `POST_KERNEL`.** With any `PRE_KERNEL` level, the board hung
+  indefinitely, most likely because the clocks or timer that a busy-wait
+  depends on aren't running that early.
+- **Priority `0`.** The ILI9xxx driver registers at `POST_KERNEL` with
+  `CONFIG_DISPLAY_INIT_PRIORITY`, which defaults to 85. Within a level,
+  lower numbers run first, so 0 guarantees the delay finishes before the
+  driver starts.
+
+```c
+DEVICE_DT_DEFINE(..., POST_KERNEL, CONFIG_DISPLAY_INIT_PRIORITY, &ili9xxx_api);
+```
+
+### Finding a free ADC pin
+
+The display shield uses nearly the whole Arduino header, so the first job
+was finding an analog input it leaves free. A0 (PA0) is unused. On the
+STM32G474 it is **ADC1 channel 1**, not channel 0, and the devicetree
+overlay has to say so:
+
+```dts
+/ {
+	zephyr,user {
+		io-channels = <&adc1 1>;   /* A0 / PA0 */
+	};
+};
+
+&adc1 {
+	channel@1 {
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+```
+
+### Getting the chart to scale
+
+The first attempt at the chart drew *something* like a line, but the
+scaling was clearly off. The current version pins the vertical range to
+exactly 0&ndash;3300 mV and sizes the grid to match the trace: 3 vertical
+divisions of 1100 mV, and 10 horizontal divisions of 100 ms across 501
+points.
 
 ## Code layout
 
@@ -243,3 +355,8 @@ span is derived from it: `(POINT_COUNT - 1) × SAMPLE_PERIOD_MS`.
 
 The shield also has a touchscreen, which makes on-screen timebase and
 trigger controls a natural next step.
+
+## References
+
+1. [NUCLEO-G474RE user manual (UM2505)](https://www.st.com/resource/en/user_manual/dm00556337.pdf), STMicroelectronics
+2. [STM32G4 series reference manual (RM0440)](https://www.st.com/resource/en/reference_manual/dm00355726.pdf), STMicroelectronics
