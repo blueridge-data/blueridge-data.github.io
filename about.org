@@ -2,27 +2,39 @@
 layout: project
 title: About
 permalink: /about/
-summary: Who I am and what I work on.
+summary: Side projects for exploring ideas, and what they are (and aren't).
 ---
-# This page is written in Org. Everything below the front matter is plain Org
-# markup, rendered by _plugins/org_converter.rb.
-# TODO: replace the text below with your own.
+# This page is written in Org; _plugins/org_converter.rb renders it.
 
-* Hi
+* What this site is
 
-I build embedded systems and the Linux software around them: device
-drivers, firmware, and the tooling that ties them together. This site is
-where I write up projects in enough detail that someone else could follow
-the design, and so I can remember why I made the choices I did.
+I build embedded systems and the Linux software around them: firmware,
+device drivers, and the tooling that ties them together.
+
+The projects here are side projects. I use them to explore ideas and to
+understand concepts properly by building something real with them: a
+kernel driver, an RTOS threading model, a privilege boundary, a way of
+handling errors. What I learn from them goes back into my professional
+work.
+
+Each write-up goes into enough detail that someone else could follow the
+design, and so that I can remember why I made the choices I did.
+
+* What this site isn't
+
+This is a small sample, and it is not representative of my professional
+work. The code I write professionally is either proprietary or belongs to
+customers who don't want it published, so I can't share those projects
+here or on GitHub.
 
 * What I work with
 
-| Area      | Tools                                      |
-|-----------+--------------------------------------------|
-| Firmware  | C, Zephyr RTOS, Nordic nRF, libopencm3     |
-| Linux     | Kernel modules, device tree, Raspberry Pi  |
-| Timing    | PPS, chrony, WWVB                          |
-| Workflow  | Emacs, Org mode, CMake, git                |
+| Area       | Tools                                                  |
+|------------+--------------------------------------------------------|
+| Firmware   | C, Zephyr RTOS, Nordic nRF, STM32, LVGL                |
+| Linux      | Kernel modules, device tree, systemd, Raspberry Pi     |
+| Languages  | C, Go, Emacs Lisp, Common Lisp                         |
+| Workflow   | Emacs, Org mode, CMake, west, Docker, git              |
 
 * Contact
 
