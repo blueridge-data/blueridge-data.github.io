@@ -42,4 +42,4 @@ devices.
 
 * Contact
 
-The best way to reach me is through [[https://github.com/blueridge-data][GitHub]].
+You can reach me by email at [[mailto:rswalsh0509@outlook.com][rswalsh0509@outlook.com]], or through [[https://github.com/blueridge-data][GitHub]].
