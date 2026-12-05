@@ -6,13 +6,14 @@ layout: default
     <a class="back" href="{{ '/#projects' | relative_url }}">&larr; projects</a>
     <h1>{{ page.title }}</h1>
     {% if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif %}
-    {% if page.status or page.hardware or page.tags or page.repo %}
+    {% if page.status or page.hardware or page.tags or page.repo or page.links %}
     <dl class="meta-line">
       {% if page.status %}<div><dt>status</dt><dd>{{ page.status }}</dd></div>{% endif %}
       {% if page.hardware %}<div><dt>hardware</dt><dd>{{ page.hardware | join: ", " }}</dd></div>{% endif %}
       {% if page.tags %}<div><dt>stack</dt><dd class="tags">{% for t in page.tags %}<span>{{ t }}</span>{% endfor %}</dd></div>{% endif %}
       {% if page.updated %}<div><dt>updated</dt><dd>{{ page.updated }}</dd></div>{% endif %}
       {% if page.repo %}<div><dt>source</dt><dd><a href="{{ page.repo }}">{{ page.repo | remove: "https://github.com/" }}</a></dd></div>{% endif %}
+      {% if page.links %}<div><dt>published</dt><dd>{% for l in page.links %}<a href="{{ l.url }}">{{ l.name }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</dd></div>{% endif %}
     </dl>
     {% endif %}
   </header>
